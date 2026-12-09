@@ -6,6 +6,13 @@
 <title>TINYBOX.AI — AI Pet Blind Box</title>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3 34 11v18L20 37 6 29V11z' fill='%238b5cf6'/%3E%3C/svg%3E">
 <link rel="stylesheet" href="styles.css">
+<script>
+// GitHub Pages 上，根目录这一页跑不了后端 —— 自动转到纯静态演示版。
+// 部署到 Cloudflare Workers 时 hostname 不是 github.io，这段不会触发。
+if (location.hostname.endsWith('github.io') && location.pathname.indexOf('/docs/') < 0) {
+  location.replace('docs/' + location.search);
+}
+</script>
 </head>
 <body>
 <div id="viewport">
