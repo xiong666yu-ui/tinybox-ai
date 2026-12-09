@@ -16,12 +16,12 @@ const ASSET = '../assets/';
 
 /* ---------- 卡池（对应 0002_seed.sql）---------- */
 const POOL = [
-  { id: 'cyber-kitty',      name: 'Cyber Kitty',      tier: 'R',   emoji: '🐱', image: ASSET + 'cards/cyber-kitty.png' },
-  { id: 'cyber-shiba',      name: 'Cyber Shiba',      tier: 'R',   emoji: '🐕', image: ASSET + 'cards/cyber-shiba.png' },
-  { id: 'knight-retriever', name: 'Knight Retriever', tier: 'SR',  emoji: '🐶', image: ASSET + 'cards/knight-retriever.png' },
-  { id: 'mecha-warrior',    name: 'Mecha Warrior',    tier: 'SR',  emoji: '🤖', image: ASSET + 'cards/mecha-warrior.png' },
-  { id: 'nebula-dragon',    name: 'Nebula Dragon',    tier: 'SSR', emoji: '🐉', image: ASSET + 'cards/nebula-dragon.png' },
-  { id: 'aurora-kitten',    name: 'Aurora Kitten',    tier: 'UR',  emoji: '✨', image: ASSET + 'cards/aurora-kitten.png' }
+  { id: 'cyber-kitty',      name: 'Cyber Kitty',      tier: 'R',   emoji: '🐱', image: ASSET + 'cards/cyber-kitty.webp' },
+  { id: 'cyber-shiba',      name: 'Cyber Shiba',      tier: 'R',   emoji: '🐕', image: ASSET + 'cards/cyber-shiba.webp' },
+  { id: 'knight-retriever', name: 'Knight Retriever', tier: 'SR',  emoji: '🐶', image: ASSET + 'cards/knight-retriever.webp' },
+  { id: 'mecha-warrior',    name: 'Mecha Warrior',    tier: 'SR',  emoji: '🤖', image: ASSET + 'cards/mecha-warrior.webp' },
+  { id: 'nebula-dragon',    name: 'Nebula Dragon',    tier: 'SSR', emoji: '🐉', image: ASSET + 'cards/nebula-dragon.webp' },
+  { id: 'aurora-kitten',    name: 'Aurora Kitten',    tier: 'UR',  emoji: '✨', image: ASSET + 'cards/aurora-kitten.webp' }
 ];
 
 /* ---------- 稀有度权重（万分制，对应 tier_odds）---------- */
@@ -269,7 +269,7 @@ const newKey = () => (crypto.randomUUID ? crypto.randomUUID() : String(Date.now(
 function cardHTML(c, serial) {
   const num = serial != null ? `<span class="sn">#${String(serial).padStart(4, '0')}</span>` : '';
   return `<div class="card ${c.tier}">
-    <img src="${c.image || ASSET + 'cards/' + c.id + '.png'}" alt="${c.name}">
+    <img src="${c.image || ASSET + 'cards/' + c.id + '.webp'}" alt="${c.name}">
     <span class="rar">${c.tier}</span>
     <div class="plate"><span class="nm">${c.name}</span>${num}</div>
   </div>`;
@@ -306,7 +306,7 @@ function dropRow(who, c, fresh) {
   const el = document.createElement('div');
   el.className = 'drop';
   if (!fresh) el.style.animation = 'none';
-  el.innerHTML = `<span class="av" style="background-image:url('${c.image || ASSET + 'cards/' + c.id + '.png'}')"></span>
+  el.innerHTML = `<span class="av" style="background-image:url('${c.image || ASSET + 'cards/' + c.id + '.webp'}')"></span>
     <span class="tx"><b>${who}</b> pulled <span class="ic">${c.emoji || ''}</span>
     <span class="tier ${c.tier}">${c.tier}</span> <span class="nm ${c.tier}">${c.name}</span>!</span>`;
   return el;
