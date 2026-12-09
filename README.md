@@ -6,6 +6,10 @@ Upload a picture of your cat or dog → the app generates a stylized 3D blind-bo
 
 Built as a single-file Cloudflare Worker: static front-end served from the same origin, JSON API on `/api/*`, D1 (SQLite) for state.
 
+**▶ Live demo: https://xiong666yu-ui.github.io/tinybox-ai/** — a pure front-end build that runs entirely in your browser. Same UI, same odds, same pity system; no backend, no accounts, no payments. Progress is kept in `localStorage`.
+
+> The demo lives in `docs/`. Visiting the repo's Pages root auto-redirects there. The real app (with accounts, payments, and server-side draws) is the Worker in `src/`.
+
 ---
 
 ## ✨ Features
@@ -100,8 +104,9 @@ app.js            Front-end logic (calls /api/*)
 styles.css        Design system
 admin.html        Admin dashboard
 migrations/       D1 schema + seed data
-assets/           Card art and machine renders
+assets/           Card art and machine renders (WebP, ~828KB total)
 blender/          Scripts used to render the machine / cards
+docs/             Static GitHub Pages demo — pure front-end, no backend
 ```
 
 ## ⚠️ Disclaimer
