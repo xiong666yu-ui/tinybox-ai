@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Admin — TINYBOX.AI</title>
+<style>
+  *{box-sizing:border-box}
+  body{margin:0;background:#0b0c1c;color:#dfe4ff;font:15px/1.6 "Segoe UI",system-ui,Arial,sans-serif}
+  header{display:flex;align-items:center;gap:16px;padding:18px 28px;border-bottom:1px solid rgba(140,130,255,.18)}
+  h1{font-size:20px;margin:0}
+  main{padding:26px 28px 80px;max-width:1180px}
+  h2{font-size:16px;margin:30px 0 12px;color:#fff}
+  input,select,button{font:inherit;color:inherit}
+  input,select{height:38px;padding:0 12px;border-radius:9px;background:rgba(255,255,255,.06);
+    border:1.5px solid rgba(167,139,250,.3);outline:none}
+  input:focus,select:focus{border-color:#22d3ee}
+  button{height:38px;padding:0 18px;border-radius:9px;border:0;cursor:pointer;font-weight:700;
+    background:linear-gradient(180deg,#fff,#cfd4ff);color:#0b0b1c}
+  button.ghost{background:rgba(167,139,250,.12);color:#dfe4ff;border:1.5px solid rgba(167,139,250,.35)}
+  .row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+  .cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:14px}
+  .stat{padding:16px 18px;border-radius:12px;background:rgba(255,255,255,.045);border:1px solid rgba(255,255,255,.07)}
+  .stat b{display:block;font-size:26px}
+  .stat span{font-size:13px;color:#98a0c4}
+  table{width:100%;border-collapse:collapse;font-size:14px}
+  th,td{padding:9px 10px;text-align:left;border-bottom:1px solid rgba(255,255,255,.07)}
+  th{font-size:12px;letter-spacing:.8px;text-transform:uppercase;color:#7c85ad}
+  .t-R{color:#4fd6f5}.t-SR{color:#ff9d3c}.t-SSR{color:#ffd24a}.t-UR{color:#ff6bd6}
+  .pos{color:#22e58a}.neg{color:#ff5b6e}
+  #gate{max-width:380px;margin:90px auto;text-align:center}
+  .hide{display:none}
+  .bar{height:8px;border-radius:4px;background:rgba(255,255,255,.08);overflow:hidden}
+  .bar i{display:block;height:100%;background:linear-gradient(90deg,#8b5cf6,#5be9ff)}
+</style>
+</head>
+<body>
+<header>
+  <h1>TINYBOX.AI · Admin</h1>
+  <span id="who" style="color:#7c85ad;font-size:13px"></span>
+  <button class="ghost" id="out" style="margin-left:auto;display:none">Sign out</button>
+</header>
+
+<div id="gate">
+  <p style="color:#98a0c4">Enter the admin token (set with <code>wrangler secret put ADMIN_TOKEN</code>)</p>
+  <div class="row" style="justify-content:center">
+    <input id="tok" type="password" placeholder="admin token" style="width:220px">
+    <button id="go">Open</button>
+  </div>
+  <p id="err" style="color:#ff5b6e;min-height:20px"></p>
+</div>
+
+<main id="app" class="hide">
+  <div class="cards" id="stats"></div>
+
+  <h2>Drop odds — hot adjustable</h2>
+  <table id="oddsT"></table>
+  <p style="color:#7c85ad;font-size:13px">Weights are out of 10,000. Total should stay at 10,000.</p>
+
+  <h2>Card pool</h2>
+  <table id="poolT"></table>
+
+  <h2>Redeem codes</h2>
+  <table id="codeT"></table>
+  <div class="row" style="margin-top:12px">
+    <input id="newCode" placeholder="CODE (e.g. TIKTOK20)" style="width:190px">
+    <input id="newCoins" type="number" placeholder="coins" style="width:110px">
+    <input id="newUses" type="number" placeholder="max uses" value="100" style="width:120px">
+    <button id="addCode">Create code</button>
+  </div>
+
+  <h2>Coin ledger — latest 50 entries</h2>
+  <table id="ledT"></table>
+</main>
+
+<script>
+const $ = (s) => document.querySelector(s);
+let TOKEN = sessionStorage.getItem('tb_admin') || '';
+
+async function call(path, opts = {}) {
+  const r = await fetch(path, {
+    ...opts,
+    headers: { 'content-type': 'application/json', 'x-admin-token': TOKEN, ...(opts.headers || {}) }
+  });
+  const d = await r.json().catch(() => ({}));
+  if (!r.ok) throw new Error(d.message || 'error ' + r.status);
+  return d;
+}
+
+async function load() {
+  const d = await call('/api/admin/overview');
+  $('#stats').innerHTML = `
+    <div class="stat"><b>${d.users}</b><span>registered users</span></div>
+    <div class="stat"><b>${d.draws}</b><span>cards drawn</span></div>
+    <div class="stat"><b>${d.paidOrders.n}</b><span>paid orders</span></div>
+    <div class="stat"><b>$${(d.paidOrders.cents / 100).toFixed(2)}</b><span>revenue</span></div>`;
+
+  const total = d.odds.reduce((s, o) => s + o.weight, 0);
+  $('#oddsT').innerHTML = `<tr><th>Tier</th><th>Weight</th><th>Chance</th><th></th></tr>` + d.odds.map((o) => `
+    <tr><td class="t-${o.tier}"><b>${o.tier}</b></td>
+      <td><input type="number" value="${o.weight}" data-tier="${o.tier}" class="ow" style="width:110px"></td>
+      <td>${(o.weight / total * 100).toFixed(2)}%<div class="bar" style="width:120px"><i style="width:${o.weight / total * 100}%"></i></div></td>
+      <td><button class="ghost saveO" data-tier="${o.tier}">Save</button></td></tr>`).join('');
+
+  $('#poolT').innerHTML = `<tr><th>Card</th><th>Tier</th><th>Minted</th><th>Supply</th></tr>` + d.pool.map((c) => `
+    <tr><td>${c.name}</td><td class="t-${c.tier}"><b>${c.tier}</b></td>
+      <td>${c.minted}</td><td>${c.total_supply ?? '∞'}</td></tr>`).join('');
+
+  $('#codeT').innerHTML = `<tr><th>Code</th><th>Coins</th><th>Used</th><th>Max</th></tr>` + d.codes.map((c) => `
+    <tr><td><b>${c.code}</b></td><td>${c.coins}</td><td>${c.used}</td><td>${c.max_uses}</td></tr>`).join('');
+
+  $('#ledT').innerHTML = `<tr><th>When</th><th>User</th><th>Change</th><th>Reason</th><th>Ref</th><th>Balance</th></tr>` +
+    d.ledger.map((l) => `<tr><td>${l.created_at}</td><td>${l.email}</td>
+      <td class="${l.delta >= 0 ? 'pos' : 'neg'}"><b>${l.delta > 0 ? '+' : ''}${l.delta}</b></td>
+      <td>${l.reason}</td><td>${l.ref || ''}</td><td>${l.balance_after}</td></tr>`).join('');
+}
+
+document.addEventListener('click', async (e) => {
+  if (e.target.classList.contains('saveO')) {
+    const tier = e.target.dataset.tier;
+    const weight = document.querySelector(`.ow[data-tier="${tier}"]`).value;
+    await call('/api/admin/odds', { method: 'POST', body: JSON.stringify({ tier, weight: +weight }) });
+    load();
+  }
+});
+
+$('#addCode').onclick = async () => {
+  const code = $('#newCode').value.trim();
+  const coins = +$('#newCoins').value;
+  const maxUses = +$('#newUses').value;
+  if (!code || !coins) return alert('code and coins required');
+  await call('/api/admin/code', { method: 'POST', body: JSON.stringify({ code, coins, maxUses }) });
+  $('#newCode').value = ''; $('#newCoins').value = '';
+  load();
+};
+
+$('#go').onclick = async () => {
+  TOKEN = $('#tok').value.trim();
+  try { await load(); } catch (e) { $('#err').textContent = e.message; return; }
+  sessionStorage.setItem('tb_admin', TOKEN);
+  $('#gate').classList.add('hide');
+  $('#app').classList.remove('hide');
+  $('#out').style.display = '';
+};
+
+$('#out').onclick = () => {
+  sessionStorage.removeItem('tb_admin');
+  location.reload();
+};
+
+if (TOKEN) { load().then(() => { $('#gate').classList.add('hide'); $('#app').classList.remove('hide'); $('#out').style.display = ''; }).catch(() => {}); }
+</script>
+</body>
+</html>

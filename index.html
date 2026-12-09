@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TINYBOX.AI — AI Pet Blind Box</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M20 3 34 11v18L20 37 6 29V11z' fill='%238b5cf6'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="viewport">
+  <div id="stage">
+
+    <!-- ================= HEADER ================= -->
+    <header class="hdr">
+      <a class="logo" href="#">
+        <svg class="logo-ico" viewBox="0 0 40 40" aria-hidden="true">
+          <defs>
+            <linearGradient id="lg1" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#B98CFF"/><stop offset="1" stop-color="#5B6CFF"/>
+            </linearGradient>
+            <linearGradient id="lg2" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0" stop-color="#5BE9FF"/><stop offset="1" stop-color="#8B5CF6"/>
+            </linearGradient>
+          </defs>
+          <path d="M20 3 34 11v18L20 37 6 29V11z" fill="url(#lg1)"/>
+          <path d="M20 3 34 11 20 19 6 11z" fill="url(#lg2)"/>
+          <path d="M20 19 34 11v18L20 37z" fill="#3D2F8F" opacity=".55"/>
+          <path d="M13 14.5 20 18.5l7-4" stroke="#fff" stroke-opacity=".55" stroke-width="1.6" fill="none" stroke-linecap="round"/>
+        </svg>
+        <span class="logo-txt"><b>TINYBOX</b><i>.AI</i></span>
+      </a>
+
+      <nav class="nav">
+        <a class="on" href="#">Explore</a>
+        <a href="#">Drops Feed</a>
+        <a href="#">Leaderboard</a>
+        <a href="#">FAQ</a>
+      </nav>
+
+      <div class="hdr-right">
+        <button class="acct" id="acctChip" title="Account">
+          <span class="avatar" id="avatar" style="background-image:url('assets/cards/cyber-shiba.png')"></span>
+          <span class="coins"><b id="coinCount">0</b></span>
+          <span class="coin-ico"></span>
+          <span class="usd" id="usdCount">($0.00)</span>
+        </button>
+        <button class="btn-signin" id="btnSignIn">SIGN IN</button>
+        <button class="btn-coins" id="btnGetCoins">
+          <span class="plus">+</span> GET COINS
+        </button>
+      </div>
+    </header>
+
+    <!-- ================= LEFT: RECENT DROPS ================= -->
+    <aside class="panel drops">
+      <div class="panel-hd">
+        <h3>Recent Drops</h3>
+        <span class="live"><i></i>LIVE</span>
+      </div>
+      <div class="drops-list" id="dropsList"></div>
+    </aside>
+
+    <!-- ================= CENTER: GACHA ================= -->
+    <main class="center">
+      <div class="glow-floor"></div>
+
+      <!-- floating cards, left -->
+      <div class="fcard left back" data-card="mecha-warrior" style="--rot:-6deg"></div>
+      <div class="fcard left front" data-card="cyber-kitty" style="--rot:-13deg"></div>
+
+      <!-- floating cards, right -->
+      <div class="fcard right back" data-card="aurora-kitten" style="--rot:-9deg"></div>
+      <div class="fcard right front" data-card="nebula-dragon" style="--rot:9deg"></div>
+
+      <!-- gold seals -->
+      <div class="seal seal-a"><svg viewBox="0 0 120 120"><use href="#sealShape"/></svg>
+        <div class="seal-txt"><b>1¢</b><span>DRAW</span></div></div>
+      <div class="seal seal-b"><svg viewBox="0 0 120 120"><use href="#sealShape"/></svg>
+        <div class="seal-txt"><b>100%</b><span>Guaranteed<br>Digital<br>Drops</span></div></div>
+      <div class="seal seal-c"><svg viewBox="0 0 120 120"><use href="#sealShape"/></svg>
+        <div class="seal-txt"><b>100%</b><span>Guaranteed<br>Digital Drops</span></div></div>
+
+      <!-- machine -->
+      <div class="machine" id="machine">
+        <img id="machineImg" src="assets/gacha/gacha_machine.png" alt="AI gacha machine">
+        <div class="sign-text">AI GACHA MAGIC</div>
+        <div class="machine-flash" id="machineFlash"></div>
+        <div class="machine-shake" id="machineShake"></div>
+      </div>
+
+      <!-- CTA buttons -->
+      <button class="cta cta-draw" id="btnDraw">
+        <span class="cta-ico coin"></span>
+        <span class="cta-txt">
+          <strong>DRAW <em>(1 Coin / 1¢)</em></strong>
+          <small>Cost: 1 Coin (Value $0.01)</small>
+        </span>
+      </button>
+      <button class="cta cta-ad" id="btnAd">
+        <span class="cta-ico film"></span>
+        <span class="cta-txt">
+          <strong>WATCH AD to DRAW</strong>
+          <small>Watch 15s video to draw FREE</small>
+        </span>
+      </button>
+
+      <!-- pity -->
+      <div class="pity">
+        <p id="pityText">Pity System: <b>3</b> draws until next guaranteed SR!</p>
+        <div class="pity-bar"><span id="pityFill" style="width:70%"></span></div>
+        <p class="odds" id="btnOdds">Odds: R 62% · SR 30% · SSR 7.5% · Hidden 0.5% — <u>view provably fair</u></p>
+      </div>
+    </main>
+
+    <!-- ================= RIGHT: COLLECT & SHOWCASE ================= -->
+    <aside class="panel showcase">
+      <h3 class="sc-title">Collect &amp; Showcase</h3>
+      <p class="sc-sub">Customizable Digital 3D cards,<br>Digital 3D badges!</p>
+      <div class="carousel" id="car1"></div>
+      <div class="dots" id="dots1"></div>
+
+      <div class="sc-div"></div>
+
+      <p class="sc-sub2">Customizable and badges<br>Previewable Digital 3D cards!!</p>
+      <div class="carousel" id="car2"></div>
+      <div class="dots" id="dots2"></div>
+    </aside>
+
+    <!-- ================= FOOTER ================= -->
+    <footer class="ftr">
+      <span class="fitem"><b class="fcreem">C</b> Creem合规支付</span>
+      <span class="fitem"><svg viewBox="0 0 24 24" class="fico"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="1.7"/><path d="m8.5 12 2.6 2.6L15.6 10" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"/></svg> Provably Fair</span>
+      <span class="fitem"><svg viewBox="0 0 24 24" class="fico"><path d="M12 2 4 5v6c0 5 3.4 9.3 8 11 4.6-1.7 8-6 8-11V5z" fill="none" stroke="currentColor" stroke-width="1.7"/><circle cx="12" cy="11" r="2.6" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 17c.8-1.9 2.2-2.8 4-2.8s3.2.9 4 2.8" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg> 100% Digital Ownership - No Cash-out Value</span>
+      <span class="fitem flinks">
+        <a href="/terms.html">Terms</a><a href="/privacy.html">Privacy</a><a href="/refund.html">Refund</a>
+      </span>
+    </footer>
+
+    <!-- shared svg defs -->
+    <svg width="0" height="0" style="position:absolute">
+      <defs>
+        <linearGradient id="sealGold" x1="0" y1="0" x2="1" y2="1">
+          <stop offset="0" stop-color="#FFE9A6"/><stop offset=".45" stop-color="#E7B04B"/><stop offset="1" stop-color="#9A6414"/>
+        </linearGradient>
+        <path id="sealShape" d="M60 4l7.6 6.2 9.6-2.2 3.7 9.1 9.8 1.6-.6 9.9 7.2 6.8-5 8.6 3.2 9.4-8.6 4.9-1.6 9.8-9.6 2.4-5.6 8.2-9.1-4-9.1 4-5.6-8.2-9.6-2.4-1.6-9.8-8.6-4.9 3.2-9.4-5-8.6 7.2-6.8-.6-9.9 9.8-1.6 3.7-9.1 9.6 2.2z"/>
+      </defs>
+    </svg>
+
+    <!-- ================= MODALS ================= -->
+    <div class="modal" id="modalReveal">
+      <div class="modal-box reveal-box">
+        <div class="rays"></div>
+        <p class="rv-kicker" id="rvKicker">NEW DROP</p>
+        <div class="rv-card" id="rvCard"></div>
+        <h2 id="rvName">Cyber Kitty</h2>
+        <p class="rv-rar" id="rvRar">RARE · 62%</p>
+        <p class="rv-serial" id="rvSerial">No. 0001</p>
+        <p class="rv-guest" id="rvGuest">Sign in to keep this card forever + get 3 free coins</p>
+        <div class="rv-actions">
+          <button class="btn-ghost" id="rvShare">Share poster</button>
+          <button class="btn-primary" id="rvClose">Collect</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modalAd">
+      <div class="modal-box ad-box">
+        <p class="ad-tag">SPONSORED · 15s</p>
+        <div class="ad-screen">
+          <div class="ad-art"></div>
+          <div class="ad-copy"><b>Purrfect AI Pet Toys</b><span>Every pet deserves a hero.</span></div>
+          <div class="ad-ring"><svg viewBox="0 0 40 40"><circle cx="20" cy="20" r="17" class="trk"/><circle cx="20" cy="20" r="17" class="bar" id="adRing"/></svg><b id="adSec">15</b></div>
+        </div>
+        <button class="btn-primary" id="adClaim" disabled>Wait 15s to claim free draw</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modalCoins">
+      <div class="modal-box coins-box">
+        <h2>Get Coins</h2>
+        <p class="coins-sub">1 Coin = 1¢ · Instant delivery · Creem secure checkout</p>
+        <div class="packs" id="packs"></div>
+        <button class="btn-ghost" id="coinsClose">Close</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modalOdds">
+      <div class="modal-box odds-box">
+        <h2>Drop Odds &amp; Provably Fair</h2>
+        <table class="odds-table">
+          <tr><th>Tier</th><th>Chance</th><th>Pity</th></tr>
+          <tr class="r"><td>R · Rare</td><td id="odR">62%</td><td>—</td></tr>
+          <tr class="sr"><td>SR · Super Rare</td><td id="odSR">30%</td><td>Guaranteed every 10 draws</td></tr>
+          <tr class="ssr"><td>SSR · Ultra Rare</td><td id="odSSR">7.5%</td><td>Guaranteed every 30 draws</td></tr>
+          <tr class="ur"><td>Hidden · Secret</td><td id="odUR">0.5%</td><td>—</td></tr>
+        </table>
+        <p class="odds-note">Every draw is rolled on our servers and written to an append-only ledger. Your card's serial number is unique across the whole site. Coins and cards have no cash-out value.</p>
+        <button class="btn-primary" id="oddsClose">Got it</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modalAuth">
+      <div class="modal-box auth-box">
+        <h2 id="authTitle">Sign in</h2>
+        <p class="auth-sub" id="authSub">Keep your cards forever and get 3 free coins</p>
+        <button class="btn-google" id="authGoogle">
+          <svg viewBox="0 0 48 48" aria-hidden="true">
+            <path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.6l6.7-6.7C35.6 2.6 30.1 0.5 24 0.5 14.6 0.5 6.6 5.9 2.6 13.8l7.9 6.1C12.4 13.6 17.7 9.5 24 9.5z"/>
+            <path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-3.1-.4-4.5H24v8.5h12.4c-.5 2.9-2.2 5.4-4.6 7l7.1 5.5c4.2-3.8 7.2-9.5 7.2-16.5z"/>
+            <path fill="#FBBC05" d="M10.5 28.6c-.5-1.4-.8-2.9-.8-4.4s.3-3 .8-4.4l-7.9-6.1C1 17.1 0 20.7 0 24.2s1 7.1 2.6 10.5l7.9-6.1z"/>
+            <path fill="#34A853" d="M24 47.5c6.5 0 12-2.1 16-5.8l-7.1-5.5c-2.1 1.4-4.8 2.3-8.9 2.3-6.3 0-11.6-4.1-13.5-9.9l-7.9 6.1c4 7.9 12 12.8 21.4 12.8z"/>
+          </svg>
+          Continue with Google
+        </button>
+        <button class="btn-ghost full" id="authClose">Not now</button>
+      </div>
+    </div>
+
+    <div class="modal" id="modalVault">
+      <div class="modal-box vault-box">
+        <h2>My Collection</h2>
+        <p class="vault-sub" id="vaultSub">0 cards</p>
+        <div class="vault-grid" id="vaultGrid"></div>
+        <div class="rv-actions">
+          <button class="btn-ghost" id="vaultRedeem">Redeem code</button>
+          <button class="btn-ghost" id="vaultOut">Sign out</button>
+          <button class="btn-primary" id="vaultClose">Close</button>
+        </div>
+      </div>
+    </div>
+
+    <div class="modal" id="modalRedeem">
+      <div class="modal-box auth-box">
+        <h2>Redeem code</h2>
+        <p class="auth-sub">Got a code from Reddit, Discord or X? Drop it here.</p>
+        <input class="field" id="redeemCode" type="text" placeholder="REDDIT10">
+        <button class="btn-primary full" id="redeemGo">Redeem</button>
+        <button class="btn-ghost full" id="redeemClose">Close</button>
+      </div>
+    </div>
+
+    <div class="banner" id="offlineBanner">Backend not running — demo mode, nothing is saved</div>
+
+    <div class="toast" id="toast"></div>
+  </div>
+</div>
+<script src="app.js"></script>
+</body>
+</html>

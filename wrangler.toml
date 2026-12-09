@@ -1,0 +1,33 @@
+name = "tinybox-ai"
+main = "src/index.js"
+compatibility_date = "2025-01-01"
+
+# 静态资源：前端页面、卡图、扭蛋机渲染图
+[assets]
+directory = "./"
+binding = "ASSETS"
+html_handling = "none"
+not_found_handling = "none"
+
+# D1 数据库（SQLite）
+[[d1_databases]]
+binding = "DB"
+database_name = "tinybox-db"
+database_id = "00000000-0000-4000-8000-000000000000"
+migrations_dir = "migrations"
+
+# 定时任务：回收卡死的抽卡票据（防止扣了币没出卡）
+[triggers]
+crons = ["*/5 * * * *"]
+
+[vars]
+SITE_URL = "https://tinybox-ai.workers.dev"
+DEV_MODE = "1"
+
+# 下面这些是密钥，不要写进这个文件，用 wrangler secret put 设置：
+#   wrangler secret put GOOGLE_CLIENT_ID
+#   wrangler secret put GOOGLE_CLIENT_SECRET
+#   wrangler secret put CREEM_API_KEY
+#   wrangler secret put CREEM_WEBHOOK_SECRET
+#   wrangler secret put AD_POSTBACK_SECRET
+#   wrangler secret put ADMIN_TOKEN

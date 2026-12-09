@@ -1,0 +1,14 @@
+{
+  "name": "tinybox-ai",
+  "private": true,
+  "version": "1.0.0",
+  "scripts": {
+    "dev": "wrangler dev",
+    "deploy": "wrangler deploy",
+    "db:local": "wrangler d1 migrations apply tinybox-db --local",
+    "db:remote": "wrangler d1 migrations apply tinybox-db --remote"
+  },
+  "devDependencies": {
+    "wrangler": "^4.171.0"
+  }
+}
